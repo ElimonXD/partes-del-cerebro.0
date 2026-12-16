@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101b2b" />
+    <meta name="description" content="Atlas interactivo 3D para explorar estructuras del cerebro humano." />
+    <title>NeuroAtlas · Anatomía cerebral interactiva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="NeuroAtlas, inicio">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M18 5c-2.5-3-8-1.5-8 3-4.5-.5-7 5-3.5 8-4 3-2 9 2 10-.5 4.5 4.5 7 8 4V5Zm0 0c2.5-3 8-1.5 8 3 4.5-.5 7 5 3.5 8 4 3 2 9-2 10 .5 4.5-4.5 7-8 4V5Z"/><path d="M12 11c3 0 3 4 6 4s3-4 6-4M9 21c3-2 5 2 9 0s5-2 9 0M18 5v25"/></svg></span>
+          <span class="brand-copy"><strong>NeuroAtlas</strong><small>LABORATORIO DE NEUROANATOMÍA</small></span>
+        </a>
+        <div class="topbar-right"><span class="status-dot"></span><span>MODELO EDUCATIVO</span><span class="top-divider"></span><button class="icon-button" id="help-button" aria-label="Acerca del modelo" title="Acerca del modelo">?</button></div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar">
+          <div class="side-heading"><span class="eyebrow">EXPLORACIÓN</span><span class="step-count">01 — 07</span></div>
+          <h1>El cerebro,<br /><span>capa por capa.</span></h1>
+          <p class="intro">Selecciona un sistema para explorar sus estructuras principales.</p>
+          <nav class="category-list" id="category-list" aria-label="Categorías anatómicas"></nav>
+          <div class="side-foot"><span class="key-icon">↗</span><span>Arrastra para rotar · Rueda para acercar</span></div>
+        </aside>
+
+        <section class="stage-column" aria-label="Modelo interactivo">
+          <div class="stage-toolbar"><div class="view-label"><span class="view-dot"></span><span id="view-title">VISTA GENERAL</span></div><div class="toolbar-actions"><button class="tool-button" id="reset-view" title="Restablecer vista"><span>⟳</span><span class="button-text">Restablecer</span></button><button class="tool-button view-toggle" id="view-toggle" title="Cambiar vista"><span>◉</span><span class="button-text">Vista lateral</span></button></div></div>
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="brain-canvas" aria-label="Modelo 3D interactivo del cerebro; usa el ratón para girarlo y selecciona una estructura"></canvas>
+            <div class="canvas-wash"></div>
+            <div class="orientation"><span class="orientation-top">SUPERIOR</span><span class="orientation-line"></span><span class="orientation-bottom">ANTERIOR</span></div>
+            <div class="model-chip"><span class="chip-pulse"></span><span id="model-chip-label">ENCÉFALO · VISTA LATERAL</span></div>
+            <div class="anatomy-mode" id="anatomy-mode" hidden aria-label="Tipo de anatomía"><button class="mode-option active" data-anatomy="brain">Surcos cerebrales</button><button class="mode-option" data-anatomy="skull">Suturas del cráneo</button></div>
+            <div id="scene-labels" class="scene-labels" aria-hidden="true"></div>
+            <div class="scene-hint" id="scene-hint"><span class="hint-mouse">↔</span> Explora el modelo arrastrando</div>
+            <div class="scene-controls"><button class="round-control" id="zoom-in" aria-label="Acercar">+</button><button class="round-control" id="zoom-out" aria-label="Alejar">−</button><span class="control-separator"></span><button class="round-control home-control" id="center-view" aria-label="Centrar vista">⌂</button></div>
+            <div class="loader" id="loader"><span class="loader-ring"></span><span>Preparando modelo</span></div>
+          </div>
+          <section class="assembly-panel" aria-label="Control de armado y desarmado">
+            <div class="assembly-top"><div><span class="eyebrow">DESPIECE PROGRESIVO</span><div class="assembly-title" id="assembly-state">Cerebro ensamblado</div></div><button class="play-button" id="assembly-toggle" aria-label="Desarmar cerebro"><span class="play-icon">▶</span><span id="assembly-button-label">Desarmar</span></button></div>
+            <div class="slider-row"><span class="slider-end"><span class="end-icon">▰</span>ENSAMBLADO</span><input id="assembly-slider" type="range" min="0" max="100" value="0" aria-label="Nivel de despiece" /><span class="slider-end right"><span class="end-icon">⠿</span>DESPIEZADO</span></div>
+            <div class="slider-progress"><span id="progress-label">Vista anatómica integrada</span><span id="progress-value">0%</span></div>
+          </section>
+          <section class="info-card" id="info-card" aria-live="polite">
+            <div class="info-leading"><span class="info-symbol" id="info-symbol">◎</span><div><span class="eyebrow" id="info-kicker">GUÍA ANATÓMICA</span><h2 id="info-name">Una vista para orientarte</h2><span class="info-subtitle" id="info-subtitle">Selecciona una estructura para comenzar</span></div></div>
+            <p class="info-description" id="info-description">El cerebro reúne sistemas que participan en el movimiento, la percepción, la memoria y la regulación de funciones internas. Elige una categoría o toca una zona coloreada del modelo para aprender más.</p>
+            <div class="info-facts"><div class="fact"><span class="fact-label">FUNCIÓN PRINCIPAL</span><span class="fact-value" id="info-function">Coordina actividad cognitiva, sensorial y motora.</span></div><div class="fact"><span class="fact-label">NEUROTRANSMISORES</span><span class="fact-value transmitter-value" id="info-neuro">— Explora una estructura</span></div></div>
+          </section>
+          <footer class="stage-footer"><span>NeuroAtlas <span class="footer-muted">· Recurso educativo</span></span><span>Representación anatómica simplificada · No sustituye atlas clínicos</span></footer>
+        </section>
+      </main>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="modal-backdrop" id="help-modal" hidden><section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title"><button class="modal-close" id="close-help" aria-label="Cerrar">×</button><span class="eyebrow">SOBRE ESTA VISUALIZACIÓN</span><h2 id="help-title">Explora con curiosidad.</h2><p>Este modelo 3D simplificado representa la organización general de algunas regiones cerebrales. Las formas y proporciones se han diseñado para facilitar la exploración visual y no son una representación radiológica ni a escala.</p><p>Usa las categorías para filtrar estructuras, selecciona una zona para consultar su ficha y mueve el control inferior para separarla. En “Surcos y fisuras” puedes comparar los surcos de la corteza cerebral con las suturas del cráneo.</p><button class="modal-ok" id="modal-ok">Entendido</button></section></div>
+    </div>
+  </body>
+</html>

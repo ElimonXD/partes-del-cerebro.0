@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CATEGORIES, STRUCTURES } from './data/structures.js';
+import { ACTION_CASES } from './data/actionCases.js';
 
 const canvas = document.querySelector('#brain-canvas');
 const wrap = document.querySelector('#canvas-wrap');
@@ -10,6 +11,8 @@ const play = document.querySelector('#assembly-toggle');
 const playText = document.querySelector('#assembly-button-label');
 const progressText = document.querySelector('#progress-value');
 const progressLabel = document.querySelector('#progress-label');
+const casePicker = document.querySelector('#case-picker');
+const caseButtonGrid = document.querySelector('#case-button-grid');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#1d2b38');
 const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
@@ -28,6 +31,7 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const records = new Map();
 let currentCategory = 'lobes';
+let currentActionCase = ACTION_CASES[0];
 let sulciView = 'brain';
 let selectedId = null;
 let targetProgress = 0;
@@ -56,7 +60,7 @@ function makeBrainGeometry() {
 }
 const brainGeometry = makeBrainGeometry();
 
-const PATCH_IDS = new Set(['frontal','parietal','temporal','occipital','precentral','motor-cortex','premotor','supplementary-motor','broca','postcentral','somatosensory','somatosensory-association','visual-cortex','auditory-cortex','auditory-association','gustatory-cortex','olfactory-cortex','cingulate','hippocampus','corpus-callosum','fornix','thalamus','basal-ganglia','hypothalamus','pituitary','prefrontal','orbitofrontal']);
+const PATCH_IDS = new Set(['frontal','parietal','temporal','occipital','precentral','motor-cortex','premotor','supplementary-motor','broca','postcentral','somatosensory','somatosensory-association','visual-cortex','auditory-cortex','auditory-association','gustatory-cortex','olfactory-cortex','cingulate','hippocampus','corpus-callosum','fornix','thalamus','basal-ganglia','hypothalamus','pituitary','prefrontal','orbitofrontal','posterior-parietal','numerical-cortex','vestibular-cortex']);
 const PATH_ONLY_IDS = new Set(['central-sulcus','lateral-sulcus','longitudinal-fissure','coronal-suture','sagittal-suture','lambdoid-suture','squamous-suture']);
 
 function makePatchShape(id) {
@@ -89,6 +93,9 @@ function makePatchShape(id) {
   if (id === 'pituitary') ellipse(-.08,-.59,.13,.17);
   if (id === 'prefrontal') { s.moveTo(-2.02,.15); s.bezierCurveTo(-2.24,.55,-2.03,1.02,-1.67,1.22); s.bezierCurveTo(-1.43,1.32,-1.19,1.21,-1.15,.98); s.bezierCurveTo(-1.35,.70,-1.33,.35,-1.43,.12); s.closePath(); }
   if (id === 'orbitofrontal') { s.moveTo(-1.76,-.40); s.bezierCurveTo(-1.55,-.29,-1.29,-.32,-1.08,-.47); s.bezierCurveTo(-.89,-.62,-1.04,-.77,-1.36,-.76); s.bezierCurveTo(-1.65,-.73,-1.86,-.58,-1.76,-.40); }
+  if (id === 'posterior-parietal') { s.moveTo(.55,.28); s.bezierCurveTo(.77,.53,.70,.83,.94,1.00); s.bezierCurveTo(1.23,1.13,1.53,.84,1.45,.49); s.bezierCurveTo(1.39,.18,1.20,-.03,.94,.01); s.bezierCurveTo(.77,.03,.69,.18,.55,.28); }
+  if (id === 'numerical-cortex') ellipse(.53,.44,.25,.18);
+  if (id === 'vestibular-cortex') ellipse(.82,.08,.21,.15);
   s.closePath();
   return s;
 }
@@ -252,30 +259,64 @@ function renderCategories() {
   CATEGORIES.forEach((category, index) => {
     const button = document.createElement('button'); button.className = `category-button${category.id === currentCategory ? ' active' : ''}`; button.dataset.category = category.id;
     button.style.setProperty('--category-color', category.color);
-    button.innerHTML = `<span class="category-icon">${category.icon}</span><span class="category-label">${category.label}</span><span class="category-count">${String(category.ids.length).padStart(2,'0')}</span>`;
+    const count=category.id==='actions'?ACTION_CASES.length:category.ids.length;
+    button.innerHTML = `<span class="category-icon">${category.icon}</span><span class="category-label">${category.label}</span><span class="category-count">${String(count).padStart(2,'0')}</span>`;
     button.addEventListener('click', () => setCategory(category.id)); nav.append(button);
   });
   document.querySelector('.step-count').textContent = `01 — ${String(CATEGORIES.length).padStart(2,'0')}`;
+  renderActionCases();
+}
+
+function renderActionCases(){
+  caseButtonGrid.replaceChildren();
+  ACTION_CASES.forEach(item=>{
+    const button=document.createElement('button');button.type='button';button.className=`case-button${currentActionCase?.id===item.id?' active':''}`;button.title=item.title;
+    const index=document.createElement('span');index.className='case-number';index.textContent=`CASO ${Number(item.number)}`;
+    const label=document.createElement('span');label.className='case-label';label.textContent=item.label;
+    button.append(index,label);button.setAttribute('aria-pressed',String(currentActionCase?.id===item.id));
+    button.addEventListener('click',()=>selectActionCase(item.id));caseButtonGrid.append(button);
+  });
+}
+
+function selectActionCase(id){
+  currentActionCase=ACTION_CASES.find(item=>item.id===id);
+  targetProgress=0;slider.value='0';isPlaying=false;setCategory('actions');
 }
 
 function setCategory(id) {
   currentCategory = id; selectedId = null; renderCategories();
   const category = CATEGORIES.find(c => c.id === id);
+  const isActions=id==='actions';
+  const actionIds=isActions?(currentActionCase?.zones??[]):[];
   document.querySelector('#anatomy-mode').hidden = id !== 'sulci';
-  const allowed = id === 'sulci' ? (sulciView === 'brain' ? category.ids.slice(0,3) : category.ids.slice(3)) : category.ids;
+  casePicker.hidden=!isActions;
+  document.querySelector('.workspace').classList.toggle('action-mode',isActions);
+  const allowed = isActions ? actionIds : id === 'sulci' ? (sulciView === 'brain' ? category.ids.slice(0,3) : category.ids.slice(3)) : category.ids;
   for (const [structureId, rec] of records) rec.group.visible = allowed.includes(structureId);
   brainBackdrop.visible = id !== 'hemispheres' && !(id === 'sulci' && sulciView === 'skull');
   skullBackdrop.visible = id === 'sulci' && sulciView === 'skull';
   brainBackdrop.traverse(node=>{
-    if(node.name==='cortex-shell'){node.material.opacity=['limbic','other'].includes(id) ? .56 : 1;node.material.needsUpdate=true;}
-    if(node.name==='brain-gyrus') node.material.opacity=['limbic','other'].includes(id) ? .24 : .52;
+    if(node.name==='cortex-shell'){node.material.opacity=['limbic','other'].includes(id) ? .56 : isActions ? .72 : 1;node.material.needsUpdate=true;}
+    if(node.name==='brain-gyrus') node.material.opacity=['limbic','other'].includes(id) ? .24 : isActions ? .3 : .52;
   });
   createLabels(category, allowed);
   const suffix = id === 'sulci' ? (sulciView === 'brain' ? ' · CEREBRO' : ' · CRÁNEO') : '';
-  document.querySelector('#view-title').textContent = (id === 'sulci' ? (sulciView === 'brain' ? 'SURCOS CORTICALES' : 'SUTURAS DEL CRÁNEO') : category.label).toLocaleUpperCase('es');
-  document.querySelector('#model-chip-label').textContent = `${category.label.toLocaleUpperCase('es')}${suffix} · VISTA LATERAL`;
-  updateInfo(null);
+  document.querySelector('#view-title').textContent = (isActions ? `CASOS POR ACCIÓN · CASO ${Number(currentActionCase.number)}` : id === 'sulci' ? (sulciView === 'brain' ? 'SURCOS CORTICALES' : 'SUTURAS DEL CRÁNEO') : category.label).toLocaleUpperCase('es');
+  document.querySelector('#model-chip-label').textContent = isActions ? `CASO ${Number(currentActionCase.number)} · ZONAS PARTICIPANTES` : `${category.label.toLocaleUpperCase('es')}${suffix} · VISTA LATERAL`;
+  if(isActions) updateCaseInfo(currentActionCase); else updateInfo(null);
   slider.value = String(targetProgress * 100); updateSliderUI();
+}
+
+function updateCaseInfo(item){
+  document.querySelector('#info-kicker').textContent=`CASO ${Number(item.number)} · RED FUNCIONAL`;
+  document.querySelector('#info-name').textContent=item.title.replace(/^CASO \d+: /,'');
+  document.querySelector('#info-subtitle').textContent='Varias regiones colaboran; el esquema destaca las más relevantes.';
+  document.querySelector('#info-description').textContent=item.description;
+  document.querySelector('.fact-label').textContent='SECUENCIA DE LA ACCIÓN';
+  document.querySelectorAll('.fact-label')[1].textContent='NEUROTRANSMISORES ASOCIADOS';
+  document.querySelector('#info-function').textContent=item.process;
+  document.querySelector('#info-neuro').textContent=item.neurotransmitters;
+  document.querySelector('#info-symbol').textContent=item.symbol;
 }
 
 function createLabels(category, allowed = category.ids) {
@@ -302,11 +343,15 @@ function updateInfo(id) {
           ? 'Vista medial esquemática del encéfalo. Los colores muestran estructuras límbicas y regiones vecinas para que puedas ubicarlas dentro de una silueta reconocible.'
           : 'Elige una región coloreada para ver su nombre, función y neurotransmisores. La silueta conserva referencias anatómicas para orientar cada área.';
     document.querySelector('#info-function').textContent = 'Coordina actividad cognitiva, sensorial y motora.';
+    document.querySelector('.fact-label').textContent='FUNCIÓN PRINCIPAL';
+    document.querySelectorAll('.fact-label')[1].textContent='NEUROTRANSMISORES';
     document.querySelector('#info-neuro').textContent = '— Explora una estructura';
     document.querySelector('#info-symbol').textContent = '◎';
     return;
   }
   const d = STRUCTURES[id]; selectedId = id;
+  document.querySelector('.fact-label').textContent='FUNCIÓN PRINCIPAL';
+  document.querySelectorAll('.fact-label')[1].textContent='NEUROTRANSMISORES';
   document.querySelector('#info-kicker').textContent = d.category.toLocaleUpperCase('es');
   name.textContent = d.name;
   document.querySelector('#info-subtitle').textContent = d.subtitle;
@@ -320,6 +365,7 @@ function updateInfo(id) {
 }
 
 function visibleIds() {
+  if(currentCategory==='actions') return currentActionCase?.zones??[];
   const ids = CATEGORIES.find(c => c.id === currentCategory).ids;
   return currentCategory === 'sulci' ? (sulciView === 'brain' ? ids.slice(0,3) : ids.slice(3)) : ids;
 }
@@ -336,13 +382,14 @@ function updateTargets() {
 
 function updateSliderUI() {
   const pct = Math.round(Number(slider.value));
+  const actionMode=currentCategory==='actions';
   slider.style.setProperty('--slider-progress', `${pct}%`);
   progressText.textContent = `${pct}%`;
-  stateText.textContent = pct < 8 ? 'Cerebro ensamblado' : pct > 92 ? 'Estructuras separadas' : 'Estructuras en separación';
-  progressLabel.textContent = pct < 8 ? 'Vista anatómica integrada' : pct > 92 ? 'Piezas anatómicas separadas' : 'Las estructuras se desplazan progresivamente';
-  playText.textContent = isPlaying ? 'Pausar' : pct >= 98 ? 'Ensamblar' : pct <= 2 ? 'Desarmar' : 'Continuar';
+  stateText.textContent = actionMode ? (pct < 8 ? 'Red de zonas participantes' : pct > 92 ? 'Zonas resaltadas separadas' : 'Zonas en separación') : pct < 8 ? 'Cerebro ensamblado' : pct > 92 ? 'Estructuras separadas' : 'Estructuras en separación';
+  progressLabel.textContent = actionMode ? (pct < 8 ? 'Las zonas se iluminan en la red cerebral' : pct > 92 ? 'Zonas activas distribuidas para comparar' : 'Separación de las zonas participantes') : pct < 8 ? 'Vista anatómica integrada' : pct > 92 ? 'Piezas anatómicas separadas' : 'Las estructuras se desplazan progresivamente';
+  playText.textContent = isPlaying ? 'Pausar' : pct >= 98 ? 'Reintegrar' : pct <= 2 ? actionMode ? 'Separar zonas' : 'Desarmar' : 'Continuar';
   play.querySelector('.play-icon').textContent = isPlaying ? 'Ⅱ' : pct >= 98 ? '◀' : '▶';
-  play.setAttribute('aria-label', isPlaying ? 'Pausar animación' : pct >= 98 ? 'Ensamblar cerebro' : 'Desarmar cerebro');
+  play.setAttribute('aria-label', isPlaying ? 'Pausar animación' : pct >= 98 ? actionMode ? 'Reintegrar zonas' : 'Ensamblar cerebro' : actionMode ? 'Separar zonas' : 'Desarmar cerebro');
 }
 
 slider.addEventListener('input', () => { targetProgress = Number(slider.value) / 100; isPlaying = false; updateTargets(); updateSliderUI(); });
@@ -466,6 +513,10 @@ function animate() {
     rec.group.position.lerp(rec.target, 1 - Math.exp(-dt * 7.5));
     if (rec.group.visible && currentCategory === 'lobes' && targetProgress < .03) rec.group.rotation.y = Math.sin(performance.now() * .00045 + rec.data.position[0]) * .014;
     else rec.group.rotation.y = 0;
+  }
+  if(currentCategory==='actions'){
+    const pulse=.16+.12*(.5+.5*Math.sin(performance.now()*.004));
+    for(const id of visibleIds()) records.get(id)?.group.traverse(node=>{if(node.material?.emissive)node.material.emissiveIntensity=pulse;});
   }
   brainRoot.rotation.y = 0;
   updateLabels();

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { CATEGORIES, STRUCTURES } from './data/structures.js';
-import { ACTION_CASES } from './data/actionCases.js';
+import { CATEGORIES, STRUCTURES } from './data/structures.js?v=casos-accion-2';
+import { ACTION_CASES } from './data/actionCases.js?v=casos-accion-2';
 
 const canvas = document.querySelector('#brain-canvas');
 const wrap = document.querySelector('#canvas-wrap');

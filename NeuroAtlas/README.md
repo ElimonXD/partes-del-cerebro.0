@@ -16,6 +16,7 @@ También puedes servir la carpeta con cualquier servidor local estático y abrir
 - Elige una categoría en el panel izquierdo. Las áreas motoras y sensoriales se muestran sobre una silueta cerebral completa, con más campos corticales para compararlas.
 - En **Sistema límbico** y **Otras estructuras**, la corteza se vuelve translúcida para ubicar estructuras mediales y profundas dentro del encéfalo.
 - En **Surcos y fisuras** puedes alternar entre los surcos de la corteza y las suturas del cráneo. Los surcos pertenecen al cerebro; las suturas unen los huesos del cráneo.
+- Abre **Casos por acción** para explorar seis ejemplos cotidianos. Cada caso resalta las regiones participantes, describe la secuencia general e incluye neurotransmisores asociados. Puedes seleccionar una región resaltada para leer su ficha anatómica.
 - Haz clic en una pieza para leer su definición, función y neurotransmisores asociados. Arrastra para girar y usa la rueda del ratón para acercar o alejar.
 - Mueve el deslizador inferior hacia la derecha para separar gradualmente las piezas. El botón **Desarmar / Ensamblar** reproduce la transición.
 - Los controles de la escena permiten acercar, alejar, centrar y alternar entre vista lateral y superior.
@@ -30,11 +31,12 @@ atlas-cerebral/
 └── src/
     ├── main.js                # Escena Three.js, controles e interacciones
     └── data/
-        └── structures.js      # Categorías y fichas anatómicas en español
+        ├── structures.js      # Categorías y fichas anatómicas en español
+        └── actionCases.js    # Acciones, secuencias y redes cerebrales
 ```
 
 ## Alcance anatómico
 
-El modelo se construye con geometrías estilizadas en Three.js. Incluye hemisferios y lóbulos sobre una silueta plegada, una vista medial con giro del cíngulo, cuerpo calloso, fórnix, tálamo, ganglios basales, hipotálamo, hipocampos y amígdalas; áreas motoras y sensoriales ampliadas; y una vista lateral del cráneo con suturas identificadas. Facilita reconocer y comparar regiones, pero no representa escala, límites corticales finos ni variación anatómica individual.
+El modelo se construye con geometrías estilizadas en Three.js. Incluye hemisferios y lóbulos sobre una silueta plegada, una vista medial con giro del cíngulo, cuerpo calloso, fórnix, tálamo, ganglios basales, hipotálamo, hipocampos y amígdalas; áreas motoras y sensoriales ampliadas; y una vista lateral del cráneo con suturas identificadas. La sección **Casos por acción** representa de forma didáctica redes que participan al escribir una carta, caminar hacia un destino, peinarse, resolver un problema aritmético, recordar una lista y responder ante un sismo. Estas redes trabajan en conjunto y su participación puede variar según la persona y la situación.
 
 El contenido es educativo y no sustituye atlas anatómicos, material docente especializado ni valoración clínica. Las asociaciones de neurotransmisores se describen de forma general: la mayoría de las áreas corticales usan glutamato y GABA en sus circuitos locales, y otros transmisores modulan su actividad.

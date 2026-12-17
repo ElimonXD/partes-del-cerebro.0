@@ -27,7 +27,7 @@
 
       <main class="workspace">
         <aside class="sidebar">
-          <div class="side-heading"><span class="eyebrow">EXPLORACIÓN</span><span class="step-count">01 — 07</span></div>
+          <div class="side-heading"><span class="eyebrow">EXPLORACIÓN</span><span class="step-count">01 — 08</span></div>
           <h1>El cerebro,<br /><span>capa por capa.</span></h1>
           <p class="intro">Selecciona un sistema para explorar sus estructuras principales.</p>
           <nav class="category-list" id="category-list" aria-label="Categorías anatómicas"></nav>
@@ -36,6 +36,11 @@
 
         <section class="stage-column" aria-label="Modelo interactivo">
           <div class="stage-toolbar"><div class="view-label"><span class="view-dot"></span><span id="view-title">VISTA GENERAL</span></div><div class="toolbar-actions"><button class="tool-button" id="reset-view" title="Restablecer vista"><span>⟳</span><span class="button-text">Restablecer</span></button><button class="tool-button view-toggle" id="view-toggle" title="Cambiar vista"><span>◉</span><span class="button-text">Vista lateral</span></button></div></div>
+          <section class="case-picker" id="case-picker" hidden aria-label="Casos por acción">
+            <div class="case-picker-head"><span class="eyebrow">SECUENCIAS COTIDIANAS</span><span class="case-picker-hint">Elige un caso para ver la red cerebral participante</span></div>
+            <div class="case-button-grid" id="case-button-grid"></div>
+            <p class="case-caveat">Esquema educativo: las redes trabajan en conjunto y su participación varía según la persona y la situación.</p>
+          </section>
           <div class="canvas-wrap" id="canvas-wrap">
             <canvas id="brain-canvas" aria-label="Modelo 3D interactivo del cerebro; usa el ratón para girarlo y selecciona una estructura"></canvas>
             <div class="canvas-wash"></div>
